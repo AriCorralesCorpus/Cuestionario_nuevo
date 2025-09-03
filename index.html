@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cuestionario Diagnóstico 2025</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background: linear-gradient(to top right, #16a34a, #2563eb);
+        }
+        .container {
+            background: #fff;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 380px;
+            text-align: center;
+        }
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        input, select, button {
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 1rem;
+        }
+        button {
+            background-color: #007BFF;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            padding: 12px;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        h1 {
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Cuestionario Diagnóstico 2025</h1>
+        <form id="loginForm" method="post" onsubmit="return verificarExamenActivo(event)">
+            <label for="nombre">Nombre:</label>
+            <input type="text" id="nombre" name="nombre" required oninput="validarAdmin()">
+            <div id="matriculaContainer">
+                <label for="matricula">Matrícula:</label>
+                <input type="text" id="matricula" name="matricula" required>
+            </div>
+            <div id="grupoContainer">
+                <label for="grupo">Grupo:</label>
+                <input type="text" id="grupo" name="grupo" required>
+            </div>
+            <div id="sexoContainer">
+                <label for="sexo">Sexo:</label>
+                <select id="sexo" name="sexo" required>
+                    <option value="">Selecciona...</option>
+                    <option value="Hombre">Hombre</option>
+                    <option value="Mujer">Mujer</option>
+                </select>
+            </div>
+            <div id="contrasenaContainer" style="display: none;">
+                <label for="contrasena">Contraseña:</label>
+                <input type="password" id="contrasena" name="contrasena">
+            </div>
+            <button type="submit">Iniciar Cuestionario</button>
+        </form>
+    </div>
+    <script>
+        function validarAdmin() {
+            const nombreInput = document.getElementById('nombre').value.trim().toLowerCase();
+            const matriculaContainer = document.getElementById('matriculaContainer');
+            const grupoContainer = document.getElementById('grupoContainer');
+            const sexoContainer = document.getElementById('sexoContainer');
+            const contrasenaContainer = document.getElementById('contrasenaContainer');
+            const matriculaInput = document.getElementById('matricula');
+            const grupoInput = document.getElementById('grupo');
+            const sexoInput = document.getElementById('sexo');
+            const contrasenaInput = document.getElementById('contrasena');
+
+            if (nombreInput === 'admin') {
+                matriculaContainer.style.display = 'none';
+                grupoContainer.style.display = 'none';
+                sexoContainer.style.display = 'none';
+                contrasenaContainer.style.display = 'block';
+                matriculaInput.removeAttribute('required');
+                grupoInput.removeAttribute('required');
+                sexoInput.removeAttribute('required');
+                contrasenaInput.setAttribute('required', 'true');
+                document.getElementById('loginForm').action = 'admin.php';
+            } else {
+                matriculaContainer.style.display = 'block';
+                grupoContainer.style.display = 'block';
+                sexoContainer.style.display = 'block';
+                contrasenaContainer.style.display = 'none';
+                matriculaInput.setAttribute('required', 'true');
+                grupoInput.setAttribute('required', 'true');
+                sexoInput.setAttribute('required', 'true');
+                contrasenaInput.removeAttribute('required');
+                document.getElementById('loginForm').action = 'cuestionario.php';
+            }
+        }
+
+        function verificarExamenActivo(event) {
+            const nombreInput = document.getElementById('nombre').value.trim().toLowerCase();
+            if (nombreInput === 'admin') {
+                return true;
+            }
+            event.preventDefault();
+            fetch('verificar_examen.php')
+                .then(response => response.json())
+                .then(data => {
+                    if (!data.activo) {
+                        alert('El cuestionario está desactivado.');
+                    } else {
+                        event.target.submit();
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Hubo un error al verificar el estado del cuestionario.');
+                });
+            return false;
+        }
+    </script>
+</body>
+</html>
