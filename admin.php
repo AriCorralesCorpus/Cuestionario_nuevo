@@ -3,7 +3,7 @@ session_start();
 // Credenciales de admin
 $admin_usuario = "admin";
 $admin_contrasena = "1234";
-// Verificar login solo si no hay una sesiÛn activa
+// Verificar login solo si no hay una sesi√≥n activa
 if (!isset($_SESSION['admin_logueado'])) {
     if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['nombre']) && isset($_POST['contrasena'])) {
         $usuario = strtolower($_POST['nombre'] ?? '');
@@ -11,7 +11,7 @@ if (!isset($_SESSION['admin_logueado'])) {
         if ($usuario === $admin_usuario && $contrasena === $admin_contrasena) {
             $_SESSION['admin_logueado'] = true;
         } else {
-            die("<h1>Usuario o contraseÒa incorrectos.</h1><a href='index.html'>Volver</a>");
+            die("<h1>Usuario o contrase√±a incorrectos.</h1><a href='index.html'>Volver</a>");
         }
     } else {
         header("Location: index.html");
@@ -31,7 +31,7 @@ if (isset($_POST['accion'])) {
             break;
        case 'eliminar_usuarios':
     file_put_contents('usuarios_registrados.txt', '');
-    file_put_contents('resultados.txt', ''); // Limpiar tambiÈn el archivo de resultados
+    file_put_contents('resultados.txt', ''); // Limpiar tambi√©n el archivo de resultados
     $mensaje = "Usuarios y resultados eliminados. Ahora pueden volver a ingresar.";
     break;
       case 'eliminar_usuario':
@@ -43,13 +43,13 @@ if (isset($_POST['accion'])) {
         $usuarios_registrados = file_exists('usuarios_registrados.txt') ? file('usuarios_registrados.txt', FILE_IGNORE_NEW_LINES) : [];
         $usuarios_actualizados = array_filter($usuarios_registrados, function($linea) use ($matricula_a_eliminar, $nombre_a_eliminar) {
             $datos = explode(',', $linea);
-            // Verificar que la lÌnea tenga al menos 4 partes (matrÌcula, nombre, grupo, sexo)
+            // Verificar que la l√≠nea tenga al menos 4 partes (matr√≠cula, nombre, grupo, sexo)
             if (count($datos) >= 4) {
                 $matricula_archivo = trim($datos[0]);
                 $nombre_archivo = trim($datos[1]);
                 return !($matricula_archivo === $matricula_a_eliminar && $nombre_archivo === $nombre_a_eliminar);
             }
-            return true; // Si la lÌnea no tiene el formato esperado, se conserva
+            return true; // Si la l√≠nea no tiene el formato esperado, se conserva
         });
         file_put_contents('usuarios_registrados.txt', implode("\n", $usuarios_actualizados) . "\n");
 
@@ -57,13 +57,13 @@ if (isset($_POST['accion'])) {
         $resultados = file_exists('resultados.txt') ? file('resultados.txt', FILE_IGNORE_NEW_LINES) : [];
         $resultados_actualizados = array_filter($resultados, function($linea) use ($matricula_a_eliminar, $nombre_a_eliminar) {
             $datos = explode(',', $linea, 6);
-            // Verificar que la lÌnea tenga al menos 6 partes (matrÌcula, nombre, grupo, sexo, fecha, resultados)
+            // Verificar que la l√≠nea tenga al menos 6 partes (matr√≠cula, nombre, grupo, sexo, fecha, resultados)
             if (count($datos) >= 6) {
                 $matricula_archivo = trim($datos[0]);
                 $nombre_archivo = trim($datos[1]);
                 return !($matricula_archivo === $matricula_a_eliminar && $nombre_archivo === $nombre_a_eliminar);
             }
-            return true; // Si la lÌnea no tiene el formato esperado, se conserva
+            return true; // Si la l√≠nea no tiene el formato esperado, se conserva
         });
         file_put_contents('resultados.txt', implode("\n", $resultados_actualizados) . "\n");
 
@@ -71,27 +71,25 @@ if (isset($_POST['accion'])) {
     }
     break;
 
-     case 'descargar_reporte':
-    // Leer el contenido del archivo resultados.txt
+    case 'descargar_reporte':
     $resultados = file_exists('resultados.txt') ? file('resultados.txt', FILE_IGNORE_NEW_LINES) : [];
-    // Crear un nombre para el archivo CSV
     $filename = "reporte_resultados_" . date('Ymd_His') . ".csv";
-    // Configurar las cabeceras para descargar el archivo CSV
     header('Content-Type: text/csv; charset=utf-8');
     header('Content-Disposition: attachment; filename="' . $filename . '"');
 
-    // Crear un manejador de salida
     $output = fopen('php://output', 'w');
 
-    // Escribir la cabecera del CSV
-    fputcsv($output, ['MatrÌcula', 'Nombre', 'Grupo', 'Sexo', 'Fecha y Hora', 'Respuestas Correctas']);
+    fputcsv($output, ['Matr√≠cula', 'Nombre', 'Grupo', 'Sexo', 'Fecha y Hora', 'Respuestas Correctas']);
 
-    // Escribir los datos en formato CSV
     foreach ($resultados as $line) {
         if (!empty(trim($line))) {
-            // Dividir la lÌnea en partes usando solo la coma como delimitador
             $parts = explode(',', $line);
             if (count($parts) >= 6) {
+                // Convertir "13/30" en "13 de 30"
+                if (strpos($parts[5], '/') !== false) {
+                    list($ok, $total) = explode('/', $parts[5]);
+                    $parts[5] = $ok . " de " . $total;
+                }
                 fputcsv($output, $parts);
             }
         }
@@ -100,7 +98,7 @@ if (isset($_POST['accion'])) {
     exit;
     }
 }
-// Verificar si el examen est· activo
+// Verificar si el examen est√° activo
 $examen_activo = file_exists('examen_activo.txt') ? (int)file_get_contents('examen_activo.txt') : 0;
 // Leer usuarios registrados
 $usuarios_registrados = file_exists('usuarios_registrados.txt') ? file('usuarios_registrados.txt', FILE_IGNORE_NEW_LINES) : [];
@@ -145,14 +143,14 @@ $usuarios_registrados = file_exists('usuarios_registrados.txt') ? file('usuarios
         button:hover {
             background-color: #0056b3;
         }
- /* BotÛn eliminar todos (rojo) */
+ /* Bot√≥n eliminar todos (rojo) */
     button[name="accion"][value="eliminar_usuarios"] {
         background-color: #dc3545;
     }
     button[name="accion"][value="eliminar_usuarios"]:hover {
         background-color: #c82333;
     }
-    /* BotÛn descargar reporte (verde) */
+    /* Bot√≥n descargar reporte (verde) */
     button[name="accion"][value="descargar_reporte"] {
         background-color: #28a745;
     }
@@ -193,7 +191,7 @@ $usuarios_registrados = file_exists('usuarios_registrados.txt') ? file('usuarios
 </head>
 <body>
     <div class="container">
-        <h1>&#128295; Panel de Administraci√≥n</h1>
+        <h1>&#128295; Panel de Administraci√É¬≥n</h1>
         <?php if (isset($mensaje)) echo "<p>$mensaje</p>"; ?>
         <h2>Estado del Examen: <?= $examen_activo ? 'Activo' : 'Inactivo' ?></h2>
         <form method="post">
@@ -206,7 +204,7 @@ $usuarios_registrados = file_exists('usuarios_registrados.txt') ? file('usuarios
        <div class="user-list">
     <h3>&#129489;&#8205;&#127891; Usuarios que ya contestaron:</h3>
     <?php if (empty($usuarios_registrados)): ?>
-        <p>No hay usuarios registrados a√∫n.</p>
+        <p>No hay usuarios registrados a√É¬∫n.</p>
     <?php else: ?>
         <?php foreach ($usuarios_registrados as $usuario): ?>
             <?php $datos = explode(',', $usuario); ?>
@@ -217,8 +215,8 @@ $usuarios_registrados = file_exists('usuarios_registrados.txt') ? file('usuarios
     <?php endif; ?>
 </div>
 <form method="post">
-    <h3>&#129529; Eliminar usuario por matr√≠cula y nombre:</h3>
-     <input type="text" name="matricula_exacta" placeholder="Matr√≠cula exacta" required>
+    <h3>&#129529; Eliminar usuario por matr√É¬≠cula y nombre:</h3>
+     <input type="text" name="matricula_exacta" placeholder="Matr√É¬≠cula exacta" required>
     <input type="text" name="nombre_exacto" placeholder="Nombre exacto" required>
     <button type="submit" name="accion" value="eliminar_usuario" class="eliminar-btn">&#129529; Eliminar Usuario</button>
 </form>
